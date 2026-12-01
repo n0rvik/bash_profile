@@ -123,3 +123,11 @@ set backspace=indent,eol,start
 "
 au BufNewFile,BufRead *.dovecot.sieve set filetype=sieve
 au BufNewFile,BufRead *.bash_aliases set filetype=sh
+"
+" ---------------------------------------------------------
+"
+" Запомнить последнюю позицию
+autocmd BufReadPost *
+  \ if line("'\"") > 1 && line("'\"") <= line("$") |
+  \   execute "normal! g`\"" |
+  \ endif

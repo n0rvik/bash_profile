@@ -1,4 +1,4 @@
-# bash_profile
+## bash_profile
 
 Добавлены темы для vim
 
@@ -16,7 +16,7 @@
 
 git clone https://github.com/n0rvik/bash_profile.git
 
-# Установка
+## Установка
 
 ```
 cd /usr/local/src
@@ -27,17 +27,21 @@ sh cp2vim.sh
 sh cp2skel.sh
 ```
 
-# Восстановление старых настроек
+## Восстановление старых настроек
 
 ```
 sh cp2orig.sh
 ```
 
-# Установка цвета xoria для mc
+## Установка цвета xoria для mc
 
 ```
 cd mc
 sh ./1.sh
 ```
 
-------------------------------------------------------------------------------
+## Добавлен .bashrc для debian
+
+```
+.babsrc-debian
+```

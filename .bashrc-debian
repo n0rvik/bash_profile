@@ -1,0 +1,119 @@
+﻿# ~/.bashrc — только для интерактивных shell
+case "$-" in *i*) ;; *) return ;; esac
+
+# цвет включён по умолчанию; PS1_COLOR=0 или NO_COLOR=1 отключают
+[ -n "${PS1_COLOR+x}" ] || PS1_COLOR=1
+
+export TERM=xterm-256color
+LS_OPTIONS='--color=auto'
+
+# .dircolors DIR 38;5;33 # directory
+
+if [ -f ~/.dircolors ]; then
+  eval "$(dircolors -b ~/.dircolors)"
+else
+  eval "$(dircolors -b)"
+fi
+
+alias ls='ls $LS_OPTIONS'
+alias ll='ls $LS_OPTIONS -alFh --group-directories-first'
+alias l='ls $LS_OPTIONS -lA'
+
+alias h='history 10'
+alias grep='grep --color=auto'
+
+alias ports='ss -tulpn'
+
+# --- Навигация ---
+shopt -s autocd
+shopt -s cdspell
+shopt -s dirspell
+shopt -s globstar
+
+# --- Windows size ---
+shopt -s checkwinsize
+
+# --- История ---
+shopt -s cmdhist
+shopt -s histappend
+
+#export HISTCONTROL=ignoreboth
+export HISTCONTROL=ignorespace
+export HISTSIZE=10000
+export HISTFILESIZE=20000
+export HISTTIMEFORMAT="%d/%h/%y - %H:%M:%S "
+
+export TIME_STYLE="+%Y-%m-%d %H:%M"
+
+# Отображение списка соответствующих файлов
+bind 'set show-all-if-ambiguous on'
+# Вместе TAB:menu-complete + set menu-complete-display-prefix on
+# Если есть несколько совпадений для завершения, Tab должен циклически перебирать их
+# bind 'TAB:menu-complete'
+# Выполните частичное завершение на первом нажатии вкладки,
+# только начните циклировать полные результаты на втором нажатии вкладки
+# bind 'set menu-complete-display-prefix on'
+bind 'set completion-ignore-case on'
+
+bind '"\e[A": history-search-backward'
+bind '"\e[B": history-search-forward'
+bind '"\e[C": forward-char'
+bind '"\e[D": backward-char'
+
+# ─── цвета: реальные ESC-байты, БЕЗ \[...\] ───────────────────
+if [ "${PS1_COLOR:-1}" = "0" ] || [ -n "${NO_COLOR:-}" ]; then
+    C_RESET=''  C_GRAY=''   C_WHITE=''  C_RED=''
+    C_GREEN=''  C_MAGENTA=''
+else
+    C_RESET=$'\e[0m'
+    C_GRAY=$'\e[38;5;244m'
+    C_WHITE=$'\e[38;5;250m'
+    C_RED=$'\e[38;5;203m'
+    C_GREEN=$'\e[38;5;114m'
+    C_MAGENTA=$'\e[38;5;246m'
+fi
+
+# ─── цвет $ / # по root ──────────────────────────────────────
+if [ "$(id -u)" -eq 0 ]; then _CU="$C_RED"; else _CU="$C_GREEN"; fi
+
+# ─── PS1 ─────────────────────────────────────────────────────
+# shopt -s promptvars
+PS1='\[${C_GRAY}\]┌─(\[${C_WHITE}\]\w\[${C_GRAY}\])\n└─(\[${_CU}\]\u@\[${C_MAGENTA}\]\h\[${C_GRAY}\]) \[${_CU}\]\$\[${C_RESET}\] '
+
+# ─── установка заголовка окна ────────────────────────────────
+_prompt_title() {
+    printf '\033]0;%s@%s: %s\007' "$USER" "$HOSTNAME" "${PWD/#$HOME/\~}"
+}
+
+# общая история между сессиями в реальном времени
+_prompt_history_sync() {
+    history -a
+    history -c
+    history -r
+}
+# и в PROMPT_COMMAND: _prompt_history_sync
+
+# ─── добавление хуков в PROMPT_COMMAND (массив или строка) ───
+if declare -p PROMPT_COMMAND 2>/dev/null | grep -q 'declare -a'; then
+    # массив — добавляем в конец, сохраняя существующие элементы
+    PROMPT_COMMAND+=(_prompt_title)
+    PROMPT_COMMAND+=('history -a')
+else
+    # строка (или не задан) — добавляем через ;, не затирая
+    PROMPT_COMMAND="_prompt_title${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+    PROMPT_COMMAND="${PROMPT_COMMAND};history -a"
+fi
+
+# Подключить пользовательские алиасы, если файл существует.
+if [ -f ~/.bash_aliases ]; then
+    . ~/.bash_aliases
+fi
+
+# Подключить систему автодополнения Bash.
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
