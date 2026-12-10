@@ -1,6 +1,7 @@
 syntax on
 filetype on
 colorscheme desert
+"colorscheme xoria256
 "colorscheme slate
 " цветовая схема
 if &term =~ "xterm"
