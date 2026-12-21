@@ -130,6 +130,7 @@ set backspace=indent,eol,start
 "
 au BufNewFile,BufRead *.dovecot.sieve set filetype=sieve
 au BufNewFile,BufRead *.bash_aliases set filetype=sh
+au BufNewFile,BufRead *.bashrc set filetype=sh
 "
 " ---------------------------------------------------------
 "
