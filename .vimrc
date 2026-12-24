@@ -75,6 +75,8 @@ set incsearch
 "
 " строка состояния у последнего окна включена всегда
 set laststatus=2
+set statusline=%F%m%r%h%w\ [ENC=%{&fileencoding}]\ [POS=%l,%c%V]\ %P
+" set statusline=%<%f\ %h%m%r%=%k[%{(&fenc=="")?&enc:&fenc}%{(&bomb?",BOM":"")}]\ %-14.(%l,%c%V%)\ %P
 
 " Отключаем панель табов
 "set showtabline=0

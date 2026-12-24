@@ -4,7 +4,11 @@ case "$-" in *i*) ;; *) return ;; esac
 # цвет включён по умолчанию; PS1_COLOR=0 или NO_COLOR=1 отключают
 [ -n "${PS1_COLOR+x}" ] || PS1_COLOR=1
 
-export TERM=xterm-256color
+# Условная установка TERM: не трогаем консоль (linux) и уже 256-цветные (tmux/screen)
+if [ "$TERM" != "linux" ] && [[ "$TERM" != *256color* ]]; then
+    export TERM=xterm-256color
+fi
+
 LS_OPTIONS='--color=auto'
 
 # .dircolors DIR 38;5;33 # directory
@@ -60,17 +64,31 @@ bind '"\e[B": history-search-forward'
 bind '"\e[C": forward-char'
 bind '"\e[D": backward-char'
 
-# ─── цвета: реальные ESC-байты, БЕЗ \[...\] ───────────────────
+# ─── цвета: выбор палитры по возможностям TERM ───────────────
 if [ "${PS1_COLOR:-1}" = "0" ] || [ -n "${NO_COLOR:-}" ]; then
     C_RESET=''  C_GRAY=''   C_WHITE=''  C_RED=''
-    C_GREEN=''  C_MAGENTA=''
+    C_GREEN=''  C_MAGENTA='' C_DT=''   C_HST=''
 else
-    C_RESET=$'\e[0m'
-    C_GRAY=$'\e[38;5;244m'
-    C_WHITE=$'\e[38;5;250m'
-    C_RED=$'\e[38;5;203m'
-    C_GREEN=$'\e[38;5;114m'
-    C_MAGENTA=$'\e[38;5;246m'
+    _colors=$(tput colors 2>/dev/null || echo 16)
+    if [ "$_colors" -ge 256 ]; then
+        C_RESET=$'\e[0m'
+        C_GRAY=$'\e[38;5;244m'
+        C_WHITE=$'\e[38;5;250m'
+        C_RED=$'\e[38;5;203m'
+        C_GREEN=$'\e[38;5;114m'
+        C_MAGENTA=$'\e[38;5;146m'
+        C_DT=$'\e[38;5;147m'
+        C_HST=$'\e[38;5;180m'
+    else
+        C_RESET=$'\e[0m'
+        C_GRAY=$'\e[37m'
+        C_WHITE=$'\e[97m'
+        C_RED=$'\e[91m'
+        C_GREEN=$'\e[92m'
+        C_MAGENTA=$'\e[36m'
+        C_DT=$'\e[36m'
+        C_HST=$'\e[33m'
+    fi
 fi
 
 # ─── цвет $ / # по root ──────────────────────────────────────
@@ -78,7 +96,7 @@ if [ "$(id -u)" -eq 0 ]; then _CU="$C_RED"; else _CU="$C_GREEN"; fi
 
 # ─── PS1 ─────────────────────────────────────────────────────
 # shopt -s promptvars
-PS1='\[${C_GRAY}\]┌─(\[${C_WHITE}\]\w\[${C_GRAY}\])\n└─(\[${_CU}\]\u@\[${C_MAGENTA}\]\h\[${C_GRAY}\]) \[${_CU}\]\$\[${C_RESET}\] '
+PS1='\n\[${C_GRAY}\]┌─(\[${C_WHITE}\]\w\[${C_GRAY}\])\n└─(\[${_CU}\]\u@\[${C_MAGENTA}\]\h\[${C_GRAY}\]) \[${_CU}\]\$\[${C_RESET}\] '
 
 # ─── установка заголовка окна ────────────────────────────────
 _prompt_title() {
